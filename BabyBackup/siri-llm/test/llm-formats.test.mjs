@@ -57,6 +57,15 @@ test("requestHeaders：默认带 Accept 和程序自己的 User-Agent；自定�
 	assert.equal(requestHeaders(custom({ UserAgent: "Claude-Code/1.0" }))["User-Agent"], "Claude-Code/1.0");
 });
 
+test("requestHeaders：OpenCode Go 用 Bearer，并自动带 x-opencode-session（传入 sessionId 时复用同一个）", () => {
+	const cfg = resolveConfig({ Provider: "opencode-go", OpenCodeGoKey: "oc-key" });
+	const first = requestHeaders(cfg, { "Content-Type": "application/json" });
+	assert.deepEqual([first.Authorization, first["Content-Type"], first.Accept], ["Bearer oc-key", "application/json", "application/json"]);
+	assert.match(first["x-opencode-session"], /^ses_[0-9a-f]{24}$/);
+	assert.equal(requestHeaders({ ...cfg, sessionId: "ses_stable_123" })["x-opencode-session"], "ses_stable_123");
+	assert.ok(!("x-opencode-session" in requestHeaders(resolveConfig({ GrokKey: "k" }))));
+});
+
 test("buildRequest（OpenAI Responses）：发到 /responses；instructions + input；图片是 input_image，助手的话是 output_text；store 固定为 false", () => {
 	const cfg = custom({ Format: "responses" });
 	const req = buildRequest(cfg, "系统", [text("你好"), said, withImage]);

@@ -224,7 +224,9 @@ export async function run() {
 			return finish({});
 		}
 		const { session, messages } = openSession(globalThis.$request?.url, request.messages);
-		const cfg = resolveConfig(args);
+		const resolved = resolveConfig(args);
+		// OpenCode Go 用稳定的会话 ID 做路由和缓存：同一段 Siri 对话的追问共用同一个值
+		const cfg = resolved.ok && resolved.provider === "opencode-go" ? { ...resolved, sessionId: `ses_${session.id.replace(/^sess_/, "").replace(/[^A-Za-z0-9]/g, "")}` } : resolved;
 		const started = Date.now();
 		const outcome = cfg.ok ? await (mode === "compose" ? compose : feature === "vision" ? see : converse)(cfg, messages, started) : { ok: false, kind: "text", text: lines("还没配置好", `原因：${cfg.error}`, `处理：${FIX_HINT}`), error: cfg.error };
 		const ms = Date.now() - started;

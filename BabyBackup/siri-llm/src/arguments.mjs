@@ -8,8 +8,9 @@ import { DEFAULT_PROVIDER, PROVIDERS } from "./providers.mjs";
  */
 const official = id => {
 	const { arg, label, model } = PROVIDERS[id];
+	const keyNote = id === "opencode-go" ? "在 OpenCode Console 创建 API 密钥（Go / Go Plus 订阅可用）。" : "在官方开发者平台创建，网页版的订阅登录不能用。";
 	return [
-		{ name: `${arg}Key`, value: "", desc: [`[${label}] 密钥`, "在官方开发者平台创建，网页版的订阅登录不能用。"] },
+		{ name: `${arg}Key`, value: "", desc: [`[${label}] 密钥`, keyNote] },
 		{ name: `${arg}Model`, value: model, desc: [`[${label}] 模型名称`, "改成你的账号能用的模型。"] },
 	];
 };
@@ -27,9 +28,9 @@ export const ARGUMENTS = [
 		name: "Provider",
 		value: DEFAULT_PROVIDER,
 		options: Object.keys(PROVIDERS),
-		desc: ["[对话] 现在用哪一家", "    ├ grok: Grok（xAI）", "    ├ claude: Claude（Anthropic）", "    ├ openai: ChatGPT（OpenAI）", "    ├ gemini: Gemini（Google）", "    ├ deepseek: DeepSeek", "    └ relay: 普通中转（OpenAI 兼容）", "想换一家，只改这一项。"],
+		desc: ["[对话] 现在用哪一家", "    ├ grok: Grok（xAI）", "    ├ claude: Claude（Anthropic）", "    ├ openai: ChatGPT（OpenAI）", "    ├ gemini: Gemini（Google）", "    ├ deepseek: DeepSeek", "    ├ opencode-go: OpenCode Go", "    └ relay: 普通中转（OpenAI 兼容）", "想换一家，只改这一项。"],
 	},
-	...["grok", "claude", "openai", "gemini", "deepseek"].flatMap(official),
+	...["grok", "claude", "openai", "gemini", "deepseek", "opencode-go"].flatMap(official),
 	{ name: "RelayURL", value: "", desc: ["[中转] 地址", "写到 /v1 为止，例如 https://example.com/v1。", "只写域名时会自动补上 /v1。"] },
 	{ name: "RelayKey", value: "", desc: ["[中转] 密钥", "自己搭的中转不需要密钥时可以留空。"] },
 	{ name: "RelayModel", value: "", desc: ["[中转] 模型名称", "按中转给的名称填写，必填。"] },

@@ -1,4 +1,5 @@
 import { USER_AGENT } from "./constants.mjs";
+import { randomHex } from "./bytes.mjs";
 import { fetch, wait } from "./deps.mjs";
 import { headerOf } from "./headers.mjs";
 import { log } from "./log.mjs";
@@ -131,12 +132,30 @@ export function mergeHeaders(base, extra) {
 }
 
 /**
- * 发给服务商的请求头：默认的头 + 认证 + 用户在自定义服务商里加的头（User-Agent 用用户指定的）。
+ * OpenCode Go 要求请求带 x-opencode-session：同一段对话用同一个值（主脚本把 Siri 会话号传进 cfg.sessionId）；
+ * 面板测试、列模型、自定义检查这类一次性请求临时生成一个即可。
+ * @param {{sessionId?:string}} cfg 配置
+ * @returns {string} 会话 ID
+ */
+const openCodeSession = cfg => (typeof cfg.sessionId === "string" && cfg.sessionId ? cfg.sessionId : `ses_${randomHex(24)}`);
+
+/**
+ * 发给服务商的请求头：默认的头 + 认证 + OpenCode Go 的会话头 + 用户在自定义服务商里加的头（User-Agent 用用户指定的）。
  * @param {object} cfg 配置（来自 resolveConfig，或画图 / 列模型用的同形配置）
  * @param {Record<string, string>} [defaults] 这类请求自己要带的头，如 Content-Type
  * @returns {Record<string, string>} 请求头
  */
-export const requestHeaders = (cfg, defaults = {}) => mergeHeaders({ ...defaults, Accept: "application/json", "User-Agent": cfg.userAgent || USER_AGENT, ...authHeaders(cfg) }, cfg.headers);
+export const requestHeaders = (cfg, defaults = {}) =>
+	mergeHeaders(
+		{
+			...defaults,
+			Accept: "application/json",
+			"User-Agent": cfg.userAgent || USER_AGENT,
+			...(cfg.provider === "opencode-go" && { "x-opencode-session": openCodeSession(cfg) }),
+			...authHeaders(cfg),
+		},
+		cfg.headers,
+	);
 
 /**
  * 内部 parts → OpenAI content。没有图片时压成字符串，兼容最广的 OpenAI 兼容服务。

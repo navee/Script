@@ -11,12 +11,12 @@
   <img src="https://img.shields.io/badge/Stash-%E6%94%AF%E6%8C%81-purple?style=flat-square" alt="Stash">
 </p>
 
-> 作者：baby。当前由 [githubdulong/Script](<https://github.com/githubdulong/Script/tree/master/BabyBackup/siri-llm>) 的 `BabyBackup/siri-llm` 目录备份维护。
+> 作者：baby。原版由 [githubdulong/Script](<https://github.com/githubdulong/Script/tree/master/BabyBackup/siri-llm>) 的 `BabyBackup/siri-llm` 目录备份维护；本仓库是 [navee/Script](<https://github.com/navee/Script/tree/master/BabyBackup/siri-llm>) 维护的 fork，新增 OpenCode Go 支持。
 
 Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图改成用你自己的大模型，不需要服务器。
 
 写作工具的「撰写」和视觉智能也一并接管，每一项都能单独开关，关掉的原样交给千问。
-支持 Grok、Claude、GPT、Gemini、DeepSeek，以及 OpenAI 兼容和 Claude 格式的中转，还能添加自己的服务商。
+支持 Grok、Claude、GPT、Gemini、DeepSeek、OpenCode Go，以及 OpenAI 兼容和 Claude 格式的中转，还能添加自己的服务商。
 
 ## 打开方法
 
@@ -29,19 +29,19 @@ Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图�
 
 ### Surge 模块
 
-https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/siri-llm/Siri.LLM.sgmodule
+https://raw.githubusercontent.com/navee/Script/master/BabyBackup/siri-llm/Siri.LLM.sgmodule
 
 ### Loon 插件
 
-https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/siri-llm/Siri.LLM.lpx
+https://raw.githubusercontent.com/navee/Script/master/BabyBackup/siri-llm/Siri.LLM.lpx
 
 ### Quantumult X 远程重写
 
-https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/siri-llm/Siri.LLM.quanx.conf
+https://raw.githubusercontent.com/navee/Script/master/BabyBackup/siri-llm/Siri.LLM.quanx.conf
 
 ### Stash 覆写
 
-https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/siri-llm/Siri.LLM.stoverride
+https://raw.githubusercontent.com/navee/Script/master/BabyBackup/siri-llm/Siri.LLM.stoverride
 
 覆写参数需要 Stash 5.0 及以上。
 

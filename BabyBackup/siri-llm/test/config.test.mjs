@@ -89,8 +89,9 @@ test("resolveConfig：每家官方服务商的接口、格式、默认模型、�
 		openai: ["openai", "https://api.openai.com/v1", "gpt-6-luna", true],
 		gemini: ["openai", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.5-flash-lite", true],
 		deepseek: ["openai", "https://api.deepseek.com/v1", "deepseek-flash", true],
+		"opencode-go": ["openai", "https://opencode.ai/inference/go/openai/v1", "deepseek-v4.1-flash", true],
 	};
-	const keys = { claude: "ClaudeKey", openai: "OpenAIKey", gemini: "GeminiKey", deepseek: "DeepSeekKey" };
+	const keys = { claude: "ClaudeKey", openai: "OpenAIKey", gemini: "GeminiKey", deepseek: "DeepSeekKey", "opencode-go": "OpenCodeGoKey" };
 	for (const [provider, [format, baseURL, model, vision]] of Object.entries(table)) {
 		const cfg = resolveConfig({ Provider: provider, [keys[provider]]: "k" });
 		assert.deepEqual([cfg.ok, cfg.format, cfg.baseURL, cfg.model, cfg.vision], [true, format, baseURL, model, vision], provider);
@@ -101,6 +102,17 @@ test("resolveConfig：每家官方服务商的接口、格式、默认模型、�
 test("resolveConfig：DeepSeek 只有 deepseek-v4-pro 不能识图（按型号判断，不分大小写）", () => {
 	const vision = model => resolveConfig({ Provider: "deepseek", DeepSeekKey: "k", ...(model && { DeepSeekModel: model }) }).vision;
 	assert.deepEqual([vision(), vision("deepseek-flash"), vision("deepseek-v4-flash"), vision("deepseek-v4-pro"), vision("DeepSeek-V4-Pro")], [true, true, true, false, false]);
+});
+
+test("resolveConfig：OpenCode Go 用预设地址，密钥必填；纯文本型号不走识图；别名和大小写都认", () => {
+	const missing = resolveConfig({ Provider: "opencode-go" });
+	assert.equal(missing.ok, false);
+	assert.match(missing.error, /OpenCode Go 的密钥（OpenCodeGoKey）没填/);
+	const cfg = resolveConfig({ Provider: "OpenCodeGo", OpenCodeGoKey: "Bearer oc-key", OpenCodeGoModel: "glm-5.3-flash" });
+	assert.deepEqual([cfg.ok, cfg.provider, cfg.label, cfg.format, cfg.baseURL, cfg.key, cfg.model, cfg.vision, cfg.site], [true, "opencode-go", "OpenCode Go", "openai", "https://opencode.ai/inference/go/openai/v1", "oc-key", "glm-5.3-flash", true, "https://opencode.ai/console/go"]);
+	const vision = model => resolveConfig({ Provider: "opencode-go", OpenCodeGoKey: "k", ...(model && { OpenCodeGoModel: model }) }).vision;
+	assert.deepEqual([vision("deepseek-v4-pro"), vision("glm-5.3"), vision("iceman-contributor-free"), vision("beam-contributor")], [false, false, false, false]);
+	assert.deepEqual([vision("deepseek-v4.1-flash"), vision("glm-5.3-flash"), vision("gpt-6-luna"), vision("gemini-4-argon")], [true, true, true, true]);
 });
 
 test("resolveConfig：预设里固定带的请求参数（Grok 降推理强度、DeepSeek 关思考、GPT 默认模型 reasoning_effort none）；别的模型和别的服务商没有", () => {
@@ -124,7 +136,7 @@ test("resolveConfig：Provider 填错时给出可选项；密钥前面多写的 
 	const bad = resolveConfig({ Provider: "bard" });
 	assert.equal(bad.ok, false);
 	assert.match(bad.error, /bard/);
-	assert.match(bad.error, /grok、claude、openai、gemini、deepseek、relay/);
+	assert.match(bad.error, /grok、claude、openai、gemini、deepseek、opencode-go、relay/);
 	assert.equal(resolveConfig({ GrokKey: "Bearer xai-1" }).key, "xai-1");
 });
 

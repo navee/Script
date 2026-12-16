@@ -2,7 +2,7 @@
 
 Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图（原本转给千问）改成用你自己的大模型。**不需要服务器**。
 
-支持 Grok、Claude、GPT、Gemini、DeepSeek，以及任何 OpenAI 兼容或 Claude 格式的中转；还可以在设置面板里添加任意多份[自定义服务商](#自定义服务商)（OpenAI 兼容、OpenAI Responses、Claude 格式、Azure OpenAI，常用服务有模板，不用自己查地址）。密钥和模型名可以在模块参数里填，也可以在手机浏览器里打开的[设置面板](#设置面板)里改和测试；状态看 Surge 面板。脚本基于 [util](https://github.com/NSNanoCat/util)（`fetch` / `done` / `Storage` / `Console` / `time`）。
+支持 Grok、Claude、GPT、Gemini、DeepSeek、OpenCode Go，以及任何 OpenAI 兼容或 Claude 格式的中转；还可以在设置面板里添加任意多份[自定义服务商](#自定义服务商)（OpenAI 兼容、OpenAI Responses、Claude 格式、Azure OpenAI，常用服务有模板，不用自己查地址）。密钥和模型名可以在模块参数里填，也可以在手机浏览器里打开的[设置面板](#设置面板)里改和测试；状态看 Surge 面板。脚本基于 [util](https://github.com/NSNanoCat/util)（`fetch` / `done` / `Storage` / `Console` / `time`）。
 
 ## 工作原理
 
@@ -53,12 +53,13 @@ Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图�
 
 | 参数 | 说明 |
 | --- | --- |
-| `Provider` | 现在用哪一家：`grok` / `claude` / `openai` / `gemini` / `deepseek` / `relay` |
+| `Provider` | 现在用哪一家：`grok` / `claude` / `openai` / `gemini` / `deepseek` / `opencode-go` / `relay` |
 | `GrokKey`、`GrokModel` | Grok 的密钥和模型名 |
 | `ClaudeKey`、`ClaudeModel` | Claude 的密钥和模型名 |
 | `OpenAIKey`、`OpenAIModel` | GPT 的密钥和模型名 |
 | `GeminiKey`、`GeminiModel` | Gemini 的密钥和模型名 |
 | `DeepSeekKey`、`DeepSeekModel` | DeepSeek 的密钥和模型名 |
+| `OpenCodeGoKey`、`OpenCodeGoModel` | OpenCode Go 的 API 密钥和模型名（密钥在 OpenCode Console 创建，默认模型 `deepseek-v4.1-flash`） |
 | `RelayURL`、`RelayKey`、`RelayModel`、`RelayFormat` | 普通中转：地址、密钥、模型名、格式（`openai` 或 `anthropic`） |
 | `ImageProvider`、`ImageModel` | 用哪一家画图（`grok` / `openai` / `gemini` / `relay`，留空表示不画图）和模型名 |
 | `SystemPrompt` | 系统提示词，留空用内置的 |
@@ -78,6 +79,13 @@ Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图�
 - 中转地址写到 `/v1` 为止，只写域名时自动补 `/v1`；也可以直接写完整的接口地址。
 - 中转如果是自己搭的、不需要密钥，`RelayKey` 可以留空。
 - 内置的几家以外，想用别的服务，或者同时用好几个中转，在设置面板里添加[自定义服务商](#自定义服务商)。它们只存在面板里，没有对应的模块参数。
+
+### OpenCode Go
+
+- `Provider` 填 `opencode-go`（别名 `opencodego`），`OpenCodeGoKey` 填 OpenCode Console 里创建的 API 密钥；默认模型 `deepseek-v4.1-flash`，可改成 Go 订阅可用的模型名。
+- 请求发往 `https://opencode.ai/inference/go/openai/v1`（OpenAI Chat Completions 兼容接口），并自动带上 `x-opencode-session`；同一段 Siri 对话（含追问）复用同一个会话 ID，面板测试和列模型等一次性请求临时生成。
+- 支持 Key 里能用的文本模型；`deepseek-v4-pro`、`glm-5.3`、`iceman-contributor-free`、`beam-contributor` 会按不能识图处理（图片不会发过去），其余模型可识图。OpenCode Go 不提供画图接口，也不查余额：画图仍用 `ImageProvider` 配别家，账号名只显示模型名。
+- 如果用的是按量（非 Go）OpenCode API，请把地址按自定义服务商 `relay` 填 `https://opencode.ai/inference/openai/v1`（或对应格式的地址），不要选 `opencode-go`。
 
 ### 官方没有预设的服务商：用 `relay`
 

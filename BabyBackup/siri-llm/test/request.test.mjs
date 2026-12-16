@@ -80,6 +80,30 @@ test("官方服务商按预设地址请求：Grok", async t => {
 	assert.equal(up.requests[0].body.model, "grok-test");
 });
 
+test("官方服务商按预设地址请求：OpenCode Go 带 Bearer 和稳定的 x-opencode-session（对话和追问复用同一个）", async t => {
+	const up = await startUpstream((_, res) => reply(res, openaiReply("来自 OpenCode Go")));
+	t.after(() => up.close());
+	surge.reset();
+	surge.route = url => url.replace("https://opencode.ai", up.url);
+	const args = { Provider: "opencode-go", OpenCodeGoKey: "oc-key" };
+	const first = await trigger({ args });
+	assert.equal(first.json.content, "来自 OpenCode Go");
+	const [req] = up.requests;
+	assert.equal(req.url, "/inference/go/openai/v1/chat/completions");
+	assert.equal(req.headers.authorization, "Bearer oc-key");
+	assert.equal(req.body.model, "deepseek-v4.1-flash");
+	assert.match(req.headers["x-opencode-session"], /^ses_[0-9a-f]{32}$/);
+
+	const session = first.frames.find(frame => frame.event === "session.created").data["session.created"].id;
+	const next = await trigger({
+		url: `https://prod-yabuli.qianwen.com/v1/sessions/${session}/responses`,
+		body: { ...siriBody([{ type: "text", text: "接着问" }]), previous_choice_id: "choice_x" },
+		args,
+	});
+	assert.equal(next.json.content, "来自 OpenCode Go");
+	assert.equal(up.requests[1].headers["x-opencode-session"], req.headers["x-opencode-session"], "同一段 Siri 对话的追问复用同一个 x-opencode-session");
+});
+
 test("官方服务商按预设地址请求：Claude（x-api-key，不带 Authorization）", async t => {
 	const up = await startUpstream((_, res) => reply(res, { type: "message", content: [{ type: "text", text: "来自 Claude" }] }));
 	t.after(() => up.close());

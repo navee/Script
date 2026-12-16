@@ -69,6 +69,18 @@ export const PROVIDERS = {
 		body: () => ({ thinking: { type: "disabled" } }),
 		site: "https://chat.deepseek.com",
 	},
+	"opencode-go": {
+		label: "OpenCode Go",
+		arg: "OpenCodeGo",
+		format: "openai",
+		// OpenCode Go 的 OpenAI 兼容入口；同一段对话会带上稳定的 x-opencode-session（见 llm.mjs / main.mjs）
+		baseURL: "https://opencode.ai/inference/go/openai/v1",
+		model: "deepseek-v4.1-flash",
+		vision: true,
+		// 这些都是纯文本模型；即使共用 OpenCode Go 的密钥也不把照片发过去
+		textOnly: /^(?:deepseek-v4-pro|glm-5\.3|iceman-contributor-free|beam-contributor)$/i,
+		site: "https://opencode.ai/console/go",
+	},
 	// 地址、格式、模型名都由用户在模块参数里填
 	relay: { label: "中转", arg: "Relay", format: "openai", baseURL: "", model: "", vision: true, site: "", image: { model: "" }, thirdParty: true },
 };
@@ -77,7 +89,7 @@ export const PROVIDERS = {
 export const DEFAULT_PROVIDER = "grok";
 
 /** 常见的别名 */
-const ALIASES = { xai: "grok", anthropic: "claude", gpt: "openai", chatgpt: "openai", google: "gemini", custom: "relay", 中转: "relay" };
+const ALIASES = { xai: "grok", anthropic: "claude", gpt: "openai", chatgpt: "openai", google: "gemini", custom: "relay", opencodego: "opencode-go", opencode_go: "opencode-go", 中转: "relay" };
 
 /**
  * 把用户填的服务商名字规范成内置名称，或者 custom:<编号>（自定义服务商，在不在由 resolveConfig 再查）。

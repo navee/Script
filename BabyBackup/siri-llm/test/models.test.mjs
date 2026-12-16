@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { surge } from "./surge-global.mjs";
+import { resolveConfig } from "../src/config.mjs";
 import { UpstreamError, apiRoot, authHeaders } from "../src/llm.mjs";
 import { buildModelsRequest, isChatModel, listModels, parseModels } from "../src/models.mjs";
 import { reply, startUpstream } from "./helpers.mjs";
@@ -37,6 +38,14 @@ test("buildModelsRequest：OpenAI 格式是 GET {前缀}/models；Claude 格式�
 
 	assert.equal(buildModelsRequest({ format: "openai", provider: "relay", baseURL: "https://a.com/v1/chat/completions", key: "" }).url, "https://a.com/v1/models");
 	assert.equal(buildModelsRequest({ format: "anthropic", provider: "relay", baseURL: "https://a.com/v1/messages", key: "k" }).url, "https://a.com/v1/models?limit=1000");
+});
+
+test("buildModelsRequest：OpenCode Go 的 OpenAI 兼容地址也拼到 /models，并带 Bearer 和 x-opencode-session", () => {
+	const cfg = resolveConfig({ Provider: "opencode-go", OpenCodeGoKey: "oc-key" });
+	const request = buildModelsRequest(cfg);
+	assert.equal(request.url, "https://opencode.ai/inference/go/openai/v1/models");
+	assert.equal(request.headers.Authorization, "Bearer oc-key");
+	assert.match(request.headers["x-opencode-session"], /^ses_[0-9a-f]{24}$/);
 });
 
 test("parseModels：OpenAI / Claude 的 { data: [{ id }] }、{ models: [...] }、直接数组、纯文字数组都认", () => {
